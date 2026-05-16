@@ -130,19 +130,18 @@ let nextId = 1;
 const DEFAULT_STATE = { billNo: '', productName: '', nepaliDate: '', rows: [] as BOMRow[], finalPrice: '', prodQty: '' };
 
 export default function BOMPage() {
-  const [saved, setSaved] = useLocalStorage('mayju-bom-state', DEFAULT_STATE);
+  const [saved, setSaved, synced] = useLocalStorage('mayju-bom-state', DEFAULT_STATE);
   const [state, setState] = useState(DEFAULT_STATE);
   const [section, setSection] = useState<SectionKey>('bom');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toast, setToast] = useState('');
-  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    if (!synced) return;
     setState(saved);
     if (saved.rows.length > 0) nextId = Math.max(...saved.rows.map(r => r.id)) + 1;
-    setHydrated(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [synced]);
 
   const update = useCallback((patch: Partial<typeof DEFAULT_STATE>) => {
     setState(prev => { const next = { ...prev, ...patch }; setSaved(next); return next; });
@@ -200,7 +199,7 @@ export default function BOMPage() {
     printShortInvoiceWindow({ billNo: state.billNo, productName: state.productName, bsDateStr: state.nepaliDate || '', rows: state.rows, prodQty, finalPrice, subtotal, totalCost: prod.totalCost });
   };
 
-  if (!hydrated) return null;
+  if (!synced) return null;
 
   const sectionLabels: Record<SectionKey, string> = { bom: 'Bill of Materials', summary: 'Cost Summary', production: 'Production Invoice' };
 
